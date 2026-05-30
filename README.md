@@ -14,12 +14,23 @@ This repository provides a practical, auditable pipeline for OEM extraction from
 - Account-free fallback enrichment from public search pages
 
 ## Project Structure
-- `data/input`: source workbooks
-- `data/output`: generated analysis workbooks
+- `data/input`: private source workbooks (excluded from public git)
+- `data/output`: generated analysis workbooks (excluded from public git)
 - `data/output/reports`: text summaries and metrics
 - `data/output/external-lookups`: CSV artifacts for external enrichment
 - `scripts`: reproducible pipeline scripts
 - `docs`: documentation
+
+## Public-Safe Setup
+This repository is prepared for public sharing.
+
+- Real input/output datasets are ignored by git.
+- Use synthetic demo files for showcasing and testing.
+- Generate demo files with:
+   - `python scripts/create_demo_data.py`
+- The main pipeline automatically falls back to demo files when private input files are not present.
+
+See `docs/PUBLIC_SAFE_RELEASE.md` for details.
 
 ## Methodology
 1. Normalize text:
@@ -39,6 +50,8 @@ This repository provides a practical, auditable pipeline for OEM extraction from
 ## Reproducible Run
 1. Create environment and install dependencies:
    - `python -m pip install -r requirements.txt`
+2. Optional: generate synthetic demo input files:
+   - `python scripts/create_demo_data.py`
 2. Build V2 core analysis:
    - `python scripts/build_oem_analysis_v2.py`
 3. Run no-account web enrichment:

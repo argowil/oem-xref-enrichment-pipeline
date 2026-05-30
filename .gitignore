@@ -8,3 +8,16 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+# Private/customer data (do not publish)
+data/input/*.xlsx
+!data/input/DEMO_*.xlsx
+data/output/**
+!data/output/
+!data/output/external-lookups/
+!data/output/reports/
+
+# Keep folder structure in git
+!data/output/.gitkeep
+!data/output/external-lookups/.gitkeep
+!data/output/reports/.gitkeep

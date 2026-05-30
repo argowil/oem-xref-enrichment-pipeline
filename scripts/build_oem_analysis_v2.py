@@ -1,12 +1,15 @@
 import csv
 import re
 from collections import Counter
+from pathlib import Path
 
 import openpyxl
 from openpyxl import Workbook
 
 IN_ART = 'data/input/Cross_Reference_Bestand_Artikelen.xlsx'
 IN_VAL = 'data/input/Cross_Reference_Bestand_Gevalideerd.xlsx'
+DEMO_IN_ART = 'data/input/DEMO_Cross_Reference_Bestand_Artikelen.xlsx'
+DEMO_IN_VAL = 'data/input/DEMO_Cross_Reference_Bestand_Gevalideerd.xlsx'
 OUT_MAIN = 'data/output/Cross_Reference_OEM_Analyse_V2.xlsx'
 OUT_EXT = 'data/output/Cross_Reference_OEM_Analyse_V2_Uitgebreid.xlsx'
 OUT_SUMMARY = 'data/output/reports/Cross_Reference_OEM_Analyse_V2_Samenvatting.txt'
@@ -98,10 +101,21 @@ def extract_rule_based(std):
     return '', 'Laag', 'NONE'
 
 
+def resolve_input_path(primary, demo):
+    if Path(primary).exists():
+        return primary
+    if Path(demo).exists():
+        return demo
+    raise FileNotFoundError(f'Missing both input files: {primary} and {demo}')
+
+
 def main():
-    wb_art = openpyxl.load_workbook(IN_ART, read_only=True, data_only=True)
+    input_art = resolve_input_path(IN_ART, DEMO_IN_ART)
+    input_val = resolve_input_path(IN_VAL, DEMO_IN_VAL)
+
+    wb_art = openpyxl.load_workbook(input_art, read_only=True, data_only=True)
     ws_art = wb_art[wb_art.sheetnames[0]]
-    wb_val = openpyxl.load_workbook(IN_VAL, read_only=True, data_only=True)
+    wb_val = openpyxl.load_workbook(input_val, read_only=True, data_only=True)
     ws_val = wb_val[wb_val.sheetnames[0]]
 
     h_art = [str(c) if c is not None else '' for c in next(ws_art.iter_rows(min_row=1, max_row=1, values_only=True))]
@@ -183,7 +197,7 @@ def main():
             w.writerow([token, '', ''])
 
     with open(OUT_SUMMARY, 'w', encoding='utf-8') as f:
-        f.write('OEM Analysis V2 Summary\n')
+        f.write('Summary\n')
         f.write('=======================\n')
         f.write(f'Total rows: {sum(counter.values())}\n')
         f.write(f'Rows with OEM: {filled}\n')
